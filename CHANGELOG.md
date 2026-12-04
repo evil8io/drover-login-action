@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/evil8io/drover-login-action/compare/v0.3.0...v0.3.1) (2026-12-04)
+
+
+### Miscellaneous Chores
+
+* **deps:** update all non-major dependencies ([#22](https://github.com/evil8io/drover-login-action/issues/22)) ([78969ee](https://github.com/evil8io/drover-login-action/commit/78969eee0ca42e106cad2f8bff862d9487f4f748))
+* **deps:** update dependency jdx/mise to v2026.12.0 ([#23](https://github.com/evil8io/drover-login-action/issues/23)) ([826f600](https://github.com/evil8io/drover-login-action/commit/826f60039604eb13b9ffbe01812e529ffaf6a688))
+
 ## [0.3.0](https://github.com/evil8io/drover-login-action/compare/v0.2.1...v0.3.0) (2026-11-28)
 
 
