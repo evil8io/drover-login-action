@@ -1,0 +1,5 @@
+---
+ignores:
+  - rule: dangerous-triggers
+    file: .github/workflows/release-please.yml
+    reason: GitHub starts the job release after a ci run of a push to main is complete. release-please creates a release only when the ci run of the release commit passed. A push trigger cannot wait for that run. The job checks that the run is a push to main of this repository, and the workflow does not use an artifact of the run.

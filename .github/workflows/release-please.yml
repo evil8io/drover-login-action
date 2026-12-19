@@ -14,10 +14,7 @@ on:
 
 concurrency: release-please
 
-permissions:
-  actions: read
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   # After a push, release-please opens or updates the release pull request. It does not create a
@@ -25,6 +22,10 @@ jobs:
   pull-request:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
@@ -42,6 +43,11 @@ jobs:
       && github.event.workflow_run.head_branch == 'main'
       && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
     steps:
       # release-please puts the release tag on the merge commit of each release pull request with the
       # label `autorelease: pending`. We let release-please create the release only when each of these
