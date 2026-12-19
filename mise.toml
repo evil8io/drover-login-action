@@ -1,8 +1,9 @@
 [tools]
-actionlint = "1.7.12"
 "aqua:bats-core/bats-core" = "1.14.0"
+"github:jdx/arbitre" = "3.1.0"
 jq = "1.8.2"
 node = "24.24.0"
+prek = "0.6.1"
 shellcheck = "0.12.0"
 
 [env]
@@ -18,9 +19,9 @@ depends = ["install"]
 run = ["rm -rf dist", "node_modules/.bin/tsc"]
 
 [tasks.lint]
-description = "Lint the workflows and the shell scripts, and check the types of the TypeScript source"
+description = "Run the prek hooks for the workflows and the shell scripts, and check the types of the TypeScript source"
 depends = ["install"]
-run = ["actionlint", "shellcheck tests/*.bash tests/*.bats", "node_modules/.bin/tsc --noEmit"]
+run = ["prek run --all-files --show-diff-on-failure", "node_modules/.bin/tsc --noEmit"]
 
 [tasks.test]
 description = "Run the bats tests against the mock server"
