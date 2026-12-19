@@ -18,6 +18,7 @@
   ],
   "extends": [
     "config:recommended",
+    ":disableDependencyDashboard",
     "helpers:pinGitHubActionDigestsToSemver",
     "group:allNonMajor",
     "local>evil8io/.github//renovate/automerge-non-major"
