@@ -19,19 +19,19 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigestsToSemver",
-    "group:allNonMajor"
+    "group:allNonMajor",
+    "local>evil8io/.github//renovate/automerge-non-major"
   ],
   "labels": [
     "renovate"
   ],
   "packageRules": [
     {
-      "description": "Puts mise in its own group. Renovate waits 3 days after a mise release before the update.",
+      "description": "Puts mise in its own group.",
       "groupName": "mise",
       "matchDepNames": [
         "jdx/mise"
-      ],
-      "minimumReleaseAge": "3 days"
+      ]
     },
     {
       "allowedVersions": "<25",
@@ -40,14 +40,6 @@
         "node",
         "@types/node"
       ]
-    },
-    {
-      "description": "Renovate waits 3 days after the release of an npm package or of Node before the update.",
-      "matchDatasources": [
-        "npm",
-        "node-version"
-      ],
-      "minimumReleaseAge": "3 days"
     }
   ],
   "rebaseWhen": "behind-base-branch"
