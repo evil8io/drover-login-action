@@ -10,13 +10,13 @@
 
 # drover-login-action
 
-**drover-login-action** is a GitHub Action for a workflow that deploys to a project of a cluster that Rancher manages. The action logs in to [OpenBao](https://openbao.org) with the OIDC token of the workflow. OpenBao returns a short-lived token of a ServiceAccount of the project. The action writes a kubeconfig for that token. In the later steps of the job, `helm` connects to the cluster through Rancher, without a stored secret.
+**drover-login-action** is a GitHub Action that gives a workflow short-lived access to a Rancher project, without a stored secret. It exchanges a GitHub OIDC token for a ServiceAccount token at [OpenBao](https://openbao.org) and writes a kubeconfig.
 
 ## Requirements
 
 - [drover](https://github.com/evil8io/drover) must be installed in Rancher.
-- The project must have a [trust statement](#trust-statement) for the repository.
-- The job must have the permission `id-token: write`.
+- A project must have a [trust statement](#trust-statement) for your repository.
+- A job must have the permission `id-token: write`.
 
 ## Usage
 

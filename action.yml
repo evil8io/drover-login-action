@@ -1,8 +1,7 @@
 ---
 name: drover login
 description: >-
-  Log in to OpenBao with the GitHub OIDC token of the workflow. Write a kubeconfig with a short-lived
-  ServiceAccount token for a Rancher project.
+  Give a workflow short-lived access to a Rancher project, without a stored secret.
 author: evil8io
 
 branding:
