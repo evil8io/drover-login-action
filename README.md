@@ -43,8 +43,6 @@ jobs:
       - run: helm upgrade --install shop ./chart
 ```
 
-Before release 1.0, a minor release can contain a breaking change. We move the tag `v0` to each release.
-
 ## Trust statement
 
 With a trust statement, a project owner declares which workflows get a token. In the Rancher UI, edit the project and open the tab **Labels & Annotations**. Add the annotation `drover.evil8.io/trust-policy` with your statements as its value:
