@@ -1,8 +1,7 @@
 ---
 name: drover login
 description: >-
-  Log in to OpenBao with the GitHub OIDC token of the workflow. Write a kubeconfig with a short-lived
-  ServiceAccount token for a Rancher project.
+  Log in to a Rancher project without a stored secret.
 author: evil8io
 
 branding:
@@ -23,19 +22,17 @@ inputs:
     description: The ID of the Rancher project, for example `p-abc12`.
     required: true
   role:
-    description: The project role of the token. The value is `project-owner`, `project-member`, or `read-only`.
+    description: The project role of the token. The value must be `project-owner`, `project-member`, or `read-only`.
     required: true
   statement:
-    description: The name of the statement in the trust annotation of the project.
+    description: The name of the trust statement.
     required: true
   issuer:
     description: The name of the JWT issuer in OpenBao.
     required: false
     default: github
   audience:
-    description: >-
-      The audience of the OIDC token. The default is the OpenBao URL, which is also the default of
-      `global.broker.audience` in the drover chart.
+    description: The audience of the OIDC token. The default is the OpenBao URL.
     required: false
   ttl:
     description: >-
