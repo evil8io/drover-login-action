@@ -26,16 +26,14 @@ inputs:
     description: The project role of the token. The value is `project-owner`, `project-member`, or `read-only`.
     required: true
   statement:
-    description: The name of the statement in the trust annotation of the project.
+    description: The name of the trust statement.
     required: true
   issuer:
     description: The name of the JWT issuer in OpenBao.
     required: false
     default: github
   audience:
-    description: >-
-      The audience of the OIDC token. The default is the OpenBao URL. Set it only when the platform admin
-      gives you a different audience.
+    description: The audience of the OIDC token. The default is the OpenBao URL.
     required: false
   ttl:
     description: >-

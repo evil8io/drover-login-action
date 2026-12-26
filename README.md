@@ -10,13 +10,12 @@
 
 # drover-login-action
 
-**drover-login-action** is a GitHub Action for a workflow that deploys to a project of a cluster that Rancher manages. The action logs in to [OpenBao](https://openbao.org) with the OIDC token of the workflow. OpenBao returns a short-lived token of a ServiceAccount of the project. The action writes a kubeconfig for that token. In the later steps of the job, `kubectl` and `helm` connect to the cluster through Rancher, without a stored secret.
+**drover-login-action** is a GitHub Action for a workflow that deploys to a project of a cluster that Rancher manages. The action logs in to [OpenBao](https://openbao.org) with the OIDC token of the workflow. OpenBao returns a short-lived token of a ServiceAccount of the project. The action writes a kubeconfig for that token. In the later steps of the job, `helm` connects to the cluster through Rancher, without a stored secret.
 
-The action needs a platform with [drover](https://github.com/evil8io/drover), a set of tenancy extensions for Rancher.
+The action needs a Rancher with [drover](https://github.com/evil8io/drover), a set of tenancy extensions for Rancher.
 
 ## Requirements
 
-- The platform runs drover, and the platform admin permits logins from GitHub Actions.
 - The project has a trust statement for the repository. See [Trust statement](#trust-statement).
 - The job has the permission `id-token: write`.
 - The runner can connect to OpenBao and to Rancher.
@@ -43,8 +42,6 @@ jobs:
           statement: deploy-main
           namespace: shop
 
-      - run: kubectl get pods
-
       - run: helm upgrade --install shop ./chart
 ```
 
@@ -52,7 +49,7 @@ Before release 1.0, a minor release can contain a breaking change. We move the t
 
 ## Trust statement
 
-In the trust annotation of the Rancher project, a project owner declares which workflows get a token. The owner also declares the project role of the token. With the statement below, OpenBao gives the workflows on the branch `main` of the repository with the ID `123456789` a token with the role `project-member`:
+With a trust statement, a project owner declares which workflows get a token. In the Rancher UI, edit the project and open the tab **Labels & Annotations**. Add the annotation `drover.evil8.io/trust-policy` with your statements as its value:
 
 ```json
 {
@@ -69,57 +66,16 @@ In the trust annotation of the Rancher project, a project owner declares which w
 }
 ```
 
-- The repository ID is in the output of `gh api repos/<owner>/<repo> --jq .id`. GitHub keeps the ID when you rename the repository.
-- `claims` can contain any claim of the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) except `aud`, for example `environment` or `workflow_ref`.
-- Pass the `role` of the statement in the input `role`.
-
-### Format of the annotation
-
-The trust annotation is the annotation `drover.evil8.io/trust-policy` of the Rancher project. In the Rancher UI, set it on the tab **Labels & Annotations** of the project. With `kubectl`, set it on the `projects.management.cattle.io` object in the Rancher management cluster. The name of this object is the project ID, and its namespace is the cluster ID.
-
-The value is a JSON object of at most 16384 bytes. Its only key is `statements`, a list of statements. A statement contains `name`, `role`, and exactly one of `jwt` and `aws`. Other keys are not permitted, also not in `jwt` and `aws`.
+With this statement, the workflows on the branch `main` of the repository with the ID `123456789` get a token with the role `project-member`.
 
 | Key | Value |
 |---|---|
-| `name` | 1 to 32 lowercase letters, digits, and dashes, with a letter or a digit at each end. Each statement of the annotation must have a different name. |
-| `role` | `project-owner`, `project-member`, or `read-only`. |
-| `jwt.issuer` | The name of a JWT issuer of the platform, equal to the input `issuer` of the action. |
-| `jwt.claims` | An object with one or more claims. The value of a claim is a string or a list of strings, for example `["push", "workflow_dispatch"]`. A number, a boolean, an empty string, and an empty list are not permitted. |
-| `aws.arn` | The full ARN of an IAM role, without a wildcard. The ARN must start with `arn:aws:iam::`. This action does not use `aws`. |
+| `name` | A unique name with lowercase letters, digits, and dashes. Pass it in the input `statement`. |
+| `issuer` | `github` |
+| `claims` | The claims that the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) of the workflow must contain. A value is a string or a list of strings, without wildcards. |
+| `role` | `project-owner`, `project-member`, or `read-only`. Pass it in the input `role`. |
 
-OpenBao accepts the OIDC token of a workflow only when the token matches each claim of the statement. For a list, one value of the list must match. OpenBao compares the full value, so `*` is not a wildcard. The claim `aud` is not permitted, because the platform admin sets the audience for all statements.
-
-### Limits of the platform
-
-The platform admin sets these limits:
-
-- The JWT issuers.
-- The claims that each statement of an issuer must contain, for example `repository_id`.
-- The permitted values of a claim, for example of `ref`. When a statement does not contain such a claim, OpenBao still accepts only the permitted values.
-- The maximum number of statements in the annotation.
-- The use of `aws`, with the permitted AWS accounts.
-
-### Errors
-
-When the document or one of its statements is not valid, the write of the annotation is denied. The annotation then keeps its old value. The error message contains the first error of each statement that is not valid, for example:
-
-```text
-The annotation drover.evil8.io/trust-policy is not valid: the statement deploy-main has the reason MissingRequiredClaim.
-```
-
-| Reason | Cause |
-|---|---|
-| `InvalidAuth` | The statement does not contain exactly one of the objects `jwt` and `aws`, or it contains an unknown key. |
-| `UnknownIssuer` | The issuer is not a JWT issuer of the platform. |
-| `InvalidClaims` | `claims` is missing or empty, contains `aud`, or contains a value that is not permitted. |
-| `MissingRequiredClaim` | The statement does not contain a claim that the platform admin requires. |
-| `ClaimNotAllowed` | The platform admin does not permit a value of a claim. |
-| `MethodDisabled` | The login method of the statement, `jwt` or `aws`, is not enabled on the platform. |
-| `WriteFailed` | The statement is valid, but it is not active because of a fault on the platform. Ask the platform admin. This reason is only in the status annotation. |
-
-The cause of each other reason is in its name, for example `InvalidName` or `DuplicateName`.
-
-A stored statement can also become not valid, for example when the platform admin changes a limit. The result of each statement is in the annotation `managed.drover.evil8.io/trust-policy-status` of the project, the status annotation. With `"ready": true`, a workflow can log in with the statement. With `"ready": false`, the result contains the `reason` and a `message`.
+To get the repository ID, run `gh api repos/<owner>/<repo> --jq .id`.
 
 ## Inputs
 
@@ -130,17 +86,17 @@ A stored statement can also become not valid, for example when the platform admi
 | `cluster` | yes | | The ID of the Rancher cluster, for example `c-m-4x2kq7bd`. |
 | `project` | yes | | The ID of the Rancher project, for example `p-abc12`. |
 | `role` | yes | | The project role of the token: `project-owner`, `project-member`, or `read-only`. |
-| `statement` | yes | | The name of the statement in the trust annotation of the project. |
+| `statement` | yes | | The name of the trust statement. |
 | `issuer` | no | `github` | The name of the JWT issuer in OpenBao. |
-| `audience` | no | the OpenBao URL | The audience of the OIDC token. Set it only when the platform admin gives you a different audience. |
-| `ttl` | no | | The lifetime of the token, for example `30m`. The default is the default lifetime of a token on the platform. |
+| `audience` | no | the OpenBao URL | The audience of the OIDC token. |
+| `ttl` | no | | The lifetime of the token, for example `30m`. |
 | `namespace` | no | | The namespace of the kubeconfig context. |
 | `kubeconfig` | no | a new file under `RUNNER_TEMP` | The absolute path of the kubeconfig. |
 | `export-kubeconfig` | no | `true` | With `true`, the action sets `KUBECONFIG` to the path of the kubeconfig for the later steps of the job. |
 | `ca-certificate` | no | | One or more PEM certificates of the private CA that signed the TLS certificates of OpenBao and Rancher. For the requests to OpenBao, the action trusts only these certificates. The action writes the certificates into the kubeconfig for Rancher. |
 | `insecure-skip-tls-verify` | no | `false` | With `true`, the action does not verify the TLS certificate of OpenBao. The action also writes `insecure-skip-tls-verify: true` into the kubeconfig for Rancher. A host between the runner and OpenBao or Rancher can then read the tokens. The action fails when you also set `ca-certificate`. |
 
-The cluster ID and the project ID are in the output of `kubectl get projects.management.cattle.io --all-namespaces` in the Rancher management cluster.
+To find the cluster ID and the project ID, edit the project in the Rancher UI. The URL of that page contains `<cluster ID>/<project ID>`, for example `c-m-4x2kq7bd/p-abc12`.
 
 ## Outputs
 
@@ -153,9 +109,9 @@ The cluster ID and the project ID are in the output of `kubectl get projects.man
 
 ## The token
 
-- With the token, a client has the Kubernetes rights of the project role in every namespace of the project. These rights are `admin` for `project-owner`, `edit` for `project-member`, and `view` for `read-only`. With `project-owner` or `project-member`, the client can also create a namespace in the project.
-- When a job needs the token for longer than the default lifetime, set `ttl`, up to the maximum of the platform. You can also run the action again.
-- Do not set a `ttl` above the time that the job needs. No one can revoke a single token before it expires. To revoke all tokens of a project role, a platform admin deletes the ServiceAccount of that role.
+- The token has the rights of the project role in every namespace of the project: `admin` for `project-owner`, `edit` for `project-member`, and `view` for `read-only`.
+- When a job needs the token for a longer time, set `ttl` or run the action again.
+- Do not set `ttl` to more time than the job needs, because you cannot revoke a token.
 
 ## License
 
