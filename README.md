@@ -10,7 +10,7 @@
 
 # drover-login-action
 
-**drover-login-action** is a GitHub Action that logs in to a Rancher project without a stored secret. It exchanges a GitHub OIDC token for a short-lived ServiceAccount token at [OpenBao](https://openbao.org) and writes a kubeconfig.
+**drover-login-action** is a GitHub Action that logs in to a Rancher project without a stored secret. It writes a kubeconfig with a short-lived token.
 
 ## Requirements
 
