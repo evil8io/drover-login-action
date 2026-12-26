@@ -102,11 +102,6 @@ To find the cluster ID and the project ID, edit the project in the Rancher UI. T
 | `token` | The ServiceAccount token. The runner masks it in the log. |
 | `expires-in` | The lifetime of the token in seconds. |
 
-## The token
-
-- The token has the rights of the project role in every namespace of the project: `admin` for `project-owner`, `edit` for `project-member`, and `view` for `read-only`.
-- Do not set `ttl` to more time than the job needs, because you cannot revoke a token.
-
 ## License
 
 [Apache License 2.0](LICENSE)
