@@ -16,7 +16,7 @@ OpenBao is part of the chart of [drover](https://github.com/evil8io/drover), a s
 
 ## Requirements
 
-- The [drover chart](https://github.com/evil8io/charts/tree/main/charts/drover) is installed in the Rancher management cluster, with `projectSync.serviceAccounts.enabled` set to `true`.
+- A platform admin installed the drover chart in the Rancher management cluster, with `projectSync.serviceAccounts.enabled` set to `true`.
 - The project has a trust statement for the repository. See [Trust statement](#trust-statement).
 - The job has the permission `id-token: write`.
 - The runner can connect to OpenBao and to Rancher.
@@ -70,10 +70,56 @@ In the trust annotation of the Rancher project, a project owner declares which w
 ```
 
 - The repository ID is in the output of `gh api repos/<owner>/<repo> --jq .id`. GitHub keeps the ID when you rename the repository.
-- `claims` can contain any claim of the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) except `aud`, for example `environment` or `workflow_ref`. A value is a string or a list of strings. An admin of the platform sets the claims that every statement must contain. The admin can also limit the values of a claim.
+- `claims` can contain any claim of the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) except `aud`, for example `environment` or `workflow_ref`.
 - Pass the `role` of the statement in the input `role`.
 
-The format of the annotation is in the [README of the drover chart](https://github.com/evil8io/charts/tree/main/charts/drover#trust-annotation). The rules of a statement are in the [project-sync document of drover](https://github.com/evil8io/drover/blob/main/docs/project-sync.md).
+### Format of the annotation
+
+The trust annotation is an annotation of the Rancher project. Its default name is `drover.evil8.io/trust-policy`. In the Rancher UI, set it on the tab **Labels & Annotations** of the project. With `kubectl`, set it on the `projects.management.cattle.io` object in the Rancher management cluster. The name of this object is the project ID, and its namespace is the cluster ID.
+
+The value is a JSON object of at most 16384 bytes. Its only key is `statements`, a list of statements. A statement contains `name`, `role`, and exactly one of `jwt` and `aws`. Other keys are not permitted, also not in `jwt` and `aws`.
+
+| Key | Value |
+|---|---|
+| `name` | 1 to 32 lowercase letters, digits, and dashes, with a letter or a digit at each end. Each statement of the annotation must have a different name. |
+| `role` | `project-owner`, `project-member`, or `read-only`. |
+| `jwt.issuer` | The name of a JWT issuer of the platform. The default name for GitHub Actions is `github`. |
+| `jwt.claims` | An object with one or more claims. The value of a claim is a string or a list of strings, for example `["push", "workflow_dispatch"]`. A number, a boolean, an empty string, and an empty list are not permitted. |
+| `aws.arn` | The full ARN of an IAM role, without a wildcard. The ARN must start with `arn:aws:iam::`. This action does not use `aws`. |
+
+OpenBao accepts the OIDC token of a workflow only when the token matches each claim of the statement. For a list, one value of the list must match. OpenBao compares the full value, so `*` is not a wildcard. The claim `aud` is not permitted, because the platform admin sets the audience for all statements.
+
+### Limits of the platform
+
+The platform admin sets these limits:
+
+- The JWT issuers.
+- The claims that each statement of an issuer must contain. The default for `github` is `repository_id`.
+- The permitted values of a claim, for example of `ref`. When a statement does not contain such a claim, OpenBao still accepts only the permitted values.
+- The maximum number of statements in the annotation. The default is 20, and the highest possible value is 100.
+- The use of `aws`, which is off by default, and the permitted AWS accounts.
+
+### Errors
+
+When the document or one of its statements is not valid, the write of the annotation is denied. The annotation then keeps its old value. The error message contains the first error of each statement that is not valid, for example:
+
+```text
+The annotation drover.evil8.io/trust-policy is not valid: the statement deploy-main has the reason MissingRequiredClaim.
+```
+
+| Reason | Cause |
+|---|---|
+| `InvalidAuth` | The statement does not contain exactly one of the objects `jwt` and `aws`, or it contains an unknown key. |
+| `UnknownIssuer` | The issuer is not a JWT issuer of the platform. |
+| `InvalidClaims` | `claims` is missing or empty, contains `aud`, or contains a value that is not permitted. |
+| `MissingRequiredClaim` | The statement does not contain a claim that the platform admin requires. |
+| `ClaimNotAllowed` | The platform admin does not permit a value of a claim. |
+| `MethodDisabled` | The login method of the statement, `jwt` or `aws`, is not enabled on the platform. |
+| `WriteFailed` | drover did not write the statement to OpenBao. Ask the platform admin. This reason is only in the status annotation. |
+
+The cause of each other reason is in its name, for example `InvalidName` or `DuplicateName`.
+
+A stored statement can also become not valid, for example when the platform admin changes a limit. drover writes the result of each statement to a status annotation of the project. The default name of this annotation is `managed.drover.evil8.io/trust-policy-status`. With `"ready": true`, a workflow can log in with the statement. With `"ready": false`, the result contains the `reason` and a `message`.
 
 ## Inputs
 
