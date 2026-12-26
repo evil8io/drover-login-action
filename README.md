@@ -65,7 +65,7 @@ With a trust statement, a project owner declares which GitHub Actions workflows 
 | Key | Value |
 |---|---|
 | `name` | The name must be unique in the project. Use only lowercase letters, digits, and dashes. Pass the name in the input `statement`. |
-| `claims` | The claims that the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) must contain. Each value must be a string or a list of strings. Do not use wildcards. |
+| `claims` | The claims that the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) must contain. Each value must be a string or a list of strings. A token must match all claims. For a list, one matching value is sufficient. Do not use wildcards. |
 | `role` | The role must be `project-owner`, `project-member`, or `read-only`. Pass the role in the input `role`. |
 
 To get the repository ID, run `gh api repos/<owner>/<repo> --jq .id`.
