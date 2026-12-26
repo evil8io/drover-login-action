@@ -14,9 +14,9 @@
 
 ## Requirements
 
-- Rancher runs with [drover](https://github.com/evil8io/drover).
-- The project has a trust statement for the repository. See [Trust statement](#trust-statement).
-- The job has the permission `id-token: write`.
+- [drover](https://github.com/evil8io/drover) must be installed in Rancher.
+- The project must have a [trust statement](#trust-statement) for the repository.
+- The job must have the permission `id-token: write`.
 
 ## Usage
 
@@ -66,9 +66,9 @@ With a trust statement, a project owner declares which workflows get a token. In
 
 | Key | Value |
 |---|---|
-| `name` | A unique name with lowercase letters, digits, and dashes. Pass it in the input `statement`. |
-| `claims` | The claims that the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) of the workflow must contain. A value is a string or a list of strings, without wildcards. |
-| `role` | `project-owner`, `project-member`, or `read-only`. Pass it in the input `role`. |
+| `name` | The name must be unique in the project. Use only lowercase letters, digits, and dashes. Pass the name in the input `statement`. |
+| `claims` | The claims that the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) of the workflow must contain. Each value must be a string or a list of strings. Do not use wildcards. |
+| `role` | The role must be `project-owner`, `project-member`, or `read-only`. Pass the role in the input `role`. |
 
 To get the repository ID, run `gh api repos/<owner>/<repo> --jq .id`.
 
@@ -76,17 +76,17 @@ To get the repository ID, run `gh api repos/<owner>/<repo> --jq .id`.
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `openbao-url` | yes | | The `https` URL of OpenBao, without a path. |
-| `rancher-url` | yes | | The `https` URL of Rancher, without a path. |
+| `openbao-url` | yes | | The URL of OpenBao. It must start with `https://`. Do not add a path. |
+| `rancher-url` | yes | | The URL of Rancher. It must start with `https://`. Do not add a path. |
 | `cluster` | yes | | The ID of the Rancher cluster. |
 | `project` | yes | | The ID of the Rancher project. |
-| `role` | yes | | The project role of the token: `project-owner`, `project-member`, or `read-only`. |
+| `role` | yes | | The project role of the token. It must equal the `role` of the trust statement. |
 | `statement` | yes | | The name of the trust statement. |
 | `issuer` | no | `github` | The name of the JWT issuer in OpenBao. |
 | `audience` | no | the OpenBao URL | The audience of the OIDC token. |
 | `ttl` | no | | The lifetime of the token, for example `30m`. |
 | `namespace` | no | | The namespace of the kubeconfig context. |
-| `kubeconfig` | no | a new file under `RUNNER_TEMP` | The absolute path of the kubeconfig. |
+| `kubeconfig` | no | a new file under `RUNNER_TEMP` | The path of the kubeconfig. It must be an absolute path. |
 | `export-kubeconfig` | no | `true` | With `true`, the action sets `KUBECONFIG` for the later steps of the job. |
 | `ca-certificate` | no | | The PEM certificates of the private CA of OpenBao and Rancher. |
 | `insecure-skip-tls-verify` | no | `false` | With `true`, the TLS certificates of OpenBao and Rancher are not verified. Do not set it together with `ca-certificate`. |

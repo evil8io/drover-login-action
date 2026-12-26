@@ -23,7 +23,7 @@ inputs:
     description: The ID of the Rancher project, for example `p-abc12`.
     required: true
   role:
-    description: The project role of the token. The value is `project-owner`, `project-member`, or `read-only`.
+    description: The project role of the token. The value must be `project-owner`, `project-member`, or `read-only`.
     required: true
   statement:
     description: The name of the trust statement.
