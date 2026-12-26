@@ -34,8 +34,8 @@ inputs:
     default: github
   audience:
     description: >-
-      The audience of the OIDC token. The default is the OpenBao URL, which is also the default of
-      `global.broker.audience` in the drover chart.
+      The audience of the OIDC token. The default is the OpenBao URL. Set it only when the platform admin
+      gives you a different audience.
     required: false
   ttl:
     description: >-

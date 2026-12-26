@@ -10,13 +10,13 @@
 
 # drover-login-action
 
-**drover-login-action** is a GitHub Action for a workflow that deploys to a project of a cluster that Rancher manages. The action logs in to [OpenBao](https://openbao.org) with the OIDC token of the workflow. OpenBao returns a token of a ServiceAccount of the project, valid for 15 minutes by default. The action writes a kubeconfig for that token. In the later steps of the job, `kubectl` and `helm` connect to the cluster through Rancher, without a stored secret.
+**drover-login-action** is a GitHub Action for a workflow that deploys to a project of a cluster that Rancher manages. The action logs in to [OpenBao](https://openbao.org) with the OIDC token of the workflow. OpenBao returns a short-lived token of a ServiceAccount of the project. The action writes a kubeconfig for that token. In the later steps of the job, `kubectl` and `helm` connect to the cluster through Rancher, without a stored secret.
 
-OpenBao is part of the chart of [drover](https://github.com/evil8io/drover), a set of tenancy extensions for Rancher.
+The action needs a platform with [drover](https://github.com/evil8io/drover), a set of tenancy extensions for Rancher.
 
 ## Requirements
 
-- A platform admin installed the drover chart in the Rancher management cluster, with `projectSync.serviceAccounts.enabled` set to `true`.
+- The platform runs drover, and the platform admin permits logins from GitHub Actions.
 - The project has a trust statement for the repository. See [Trust statement](#trust-statement).
 - The job has the permission `id-token: write`.
 - The runner can connect to OpenBao and to Rancher.
@@ -75,7 +75,7 @@ In the trust annotation of the Rancher project, a project owner declares which w
 
 ### Format of the annotation
 
-The trust annotation is an annotation of the Rancher project. Its default name is `drover.evil8.io/trust-policy`. In the Rancher UI, set it on the tab **Labels & Annotations** of the project. With `kubectl`, set it on the `projects.management.cattle.io` object in the Rancher management cluster. The name of this object is the project ID, and its namespace is the cluster ID.
+The trust annotation is the annotation `drover.evil8.io/trust-policy` of the Rancher project. In the Rancher UI, set it on the tab **Labels & Annotations** of the project. With `kubectl`, set it on the `projects.management.cattle.io` object in the Rancher management cluster. The name of this object is the project ID, and its namespace is the cluster ID.
 
 The value is a JSON object of at most 16384 bytes. Its only key is `statements`, a list of statements. A statement contains `name`, `role`, and exactly one of `jwt` and `aws`. Other keys are not permitted, also not in `jwt` and `aws`.
 
@@ -83,7 +83,7 @@ The value is a JSON object of at most 16384 bytes. Its only key is `statements`,
 |---|---|
 | `name` | 1 to 32 lowercase letters, digits, and dashes, with a letter or a digit at each end. Each statement of the annotation must have a different name. |
 | `role` | `project-owner`, `project-member`, or `read-only`. |
-| `jwt.issuer` | The name of a JWT issuer of the platform. The default name for GitHub Actions is `github`. |
+| `jwt.issuer` | The name of a JWT issuer of the platform, equal to the input `issuer` of the action. |
 | `jwt.claims` | An object with one or more claims. The value of a claim is a string or a list of strings, for example `["push", "workflow_dispatch"]`. A number, a boolean, an empty string, and an empty list are not permitted. |
 | `aws.arn` | The full ARN of an IAM role, without a wildcard. The ARN must start with `arn:aws:iam::`. This action does not use `aws`. |
 
@@ -94,10 +94,10 @@ OpenBao accepts the OIDC token of a workflow only when the token matches each cl
 The platform admin sets these limits:
 
 - The JWT issuers.
-- The claims that each statement of an issuer must contain. The default for `github` is `repository_id`.
+- The claims that each statement of an issuer must contain, for example `repository_id`.
 - The permitted values of a claim, for example of `ref`. When a statement does not contain such a claim, OpenBao still accepts only the permitted values.
-- The maximum number of statements in the annotation. The default is 20, and the highest possible value is 100.
-- The use of `aws`, which is off by default, and the permitted AWS accounts.
+- The maximum number of statements in the annotation.
+- The use of `aws`, with the permitted AWS accounts.
 
 ### Errors
 
@@ -115,11 +115,11 @@ The annotation drover.evil8.io/trust-policy is not valid: the statement deploy-m
 | `MissingRequiredClaim` | The statement does not contain a claim that the platform admin requires. |
 | `ClaimNotAllowed` | The platform admin does not permit a value of a claim. |
 | `MethodDisabled` | The login method of the statement, `jwt` or `aws`, is not enabled on the platform. |
-| `WriteFailed` | drover did not write the statement to OpenBao. Ask the platform admin. This reason is only in the status annotation. |
+| `WriteFailed` | The statement is valid, but it is not active because of a fault on the platform. Ask the platform admin. This reason is only in the status annotation. |
 
 The cause of each other reason is in its name, for example `InvalidName` or `DuplicateName`.
 
-A stored statement can also become not valid, for example when the platform admin changes a limit. drover writes the result of each statement to a status annotation of the project. The default name of this annotation is `managed.drover.evil8.io/trust-policy-status`. With `"ready": true`, a workflow can log in with the statement. With `"ready": false`, the result contains the `reason` and a `message`.
+A stored statement can also become not valid, for example when the platform admin changes a limit. The result of each statement is in the annotation `managed.drover.evil8.io/trust-policy-status` of the project, the status annotation. With `"ready": true`, a workflow can log in with the statement. With `"ready": false`, the result contains the `reason` and a `message`.
 
 ## Inputs
 
@@ -132,7 +132,7 @@ A stored statement can also become not valid, for example when the platform admi
 | `role` | yes | | The project role of the token: `project-owner`, `project-member`, or `read-only`. |
 | `statement` | yes | | The name of the statement in the trust annotation of the project. |
 | `issuer` | no | `github` | The name of the JWT issuer in OpenBao. |
-| `audience` | no | the OpenBao URL | The audience of the OIDC token. It must equal `global.broker.audience` of the drover chart. The chart default is the OpenBao URL. |
+| `audience` | no | the OpenBao URL | The audience of the OIDC token. Set it only when the platform admin gives you a different audience. |
 | `ttl` | no | | The lifetime of the token, for example `30m`. The default is the default lifetime of a token on the platform. |
 | `namespace` | no | | The namespace of the kubeconfig context. |
 | `kubeconfig` | no | a new file under `RUNNER_TEMP` | The absolute path of the kubeconfig. |
