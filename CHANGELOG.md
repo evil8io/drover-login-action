@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.2](https://github.com/evil8io/drover-login-action/compare/v0.3.1...v0.3.2) (2026-12-26)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency jdx/mise to v2026.12.10 ([#27](https://github.com/evil8io/drover-login-action/issues/27)) ([c4f7556](https://github.com/evil8io/drover-login-action/commit/c4f7556cd2a05410cc1ddc815e26c28accb75bb9))
+* **deps:** update dependency jdx/mise to v2026.12.11 ([#33](https://github.com/evil8io/drover-login-action/issues/33)) ([7638be2](https://github.com/evil8io/drover-login-action/commit/7638be273d4c5b354efb76bb8e7bdb5966f104b0))
+* **deps:** update dependency jdx/mise to v2026.12.12 ([#35](https://github.com/evil8io/drover-login-action/issues/35)) ([abd8c7a](https://github.com/evil8io/drover-login-action/commit/abd8c7aecc1204d0fa692008c6c0fa28c7f142f1))
+* **deps:** update dependency jdx/mise to v2026.12.13 ([#36](https://github.com/evil8io/drover-login-action/issues/36)) ([c025c9d](https://github.com/evil8io/drover-login-action/commit/c025c9da3c3d92b8a93121d1d69c37468a2bc1b2))
+* **deps:** update dependency jdx/mise to v2026.12.14 ([#37](https://github.com/evil8io/drover-login-action/issues/37)) ([efb22e0](https://github.com/evil8io/drover-login-action/commit/efb22e068242eec37e46c965378a90ad000ed360))
+* **deps:** update dependency jdx/mise to v2026.12.15 ([#39](https://github.com/evil8io/drover-login-action/issues/39)) ([e53c5e8](https://github.com/evil8io/drover-login-action/commit/e53c5e8f96f608bdfacaa80d90d99e032dc4b3c7))
+* **deps:** update dependency prek to v0.6.2 ([#38](https://github.com/evil8io/drover-login-action/issues/38)) ([cb38ac8](https://github.com/evil8io/drover-login-action/commit/cb38ac86684c2e8680472fded4338e94aef27306))
+* **deps:** update dependency typescript to v7.1.2 ([#34](https://github.com/evil8io/drover-login-action/issues/34)) ([66e50be](https://github.com/evil8io/drover-login-action/commit/66e50be5156c20945d8d89fe1fd5b1e2bf94f082))
+* **deps:** update googleapis/release-please-action action to v5.0.4 ([#28](https://github.com/evil8io/drover-login-action/issues/28)) ([92a61e2](https://github.com/evil8io/drover-login-action/commit/92a61e2387c1d25af156f4014f07d4d4d9e47004))
+* **renovate:** merge non-major updates after the checks pass, and remove the 3-day wait ([#31](https://github.com/evil8io/drover-login-action/issues/31)) ([d8b3fcd](https://github.com/evil8io/drover-login-action/commit/d8b3fcd21abedbf3516bf3422225d8d4dcda1eb1))
+* **renovate:** turn off the dependency dashboard ([#32](https://github.com/evil8io/drover-login-action/issues/32)) ([b05ce30](https://github.com/evil8io/drover-login-action/commit/b05ce307720965654508f9697c16a71e4f921740))
+
 ## [0.3.1](https://github.com/evil8io/drover-login-action/compare/v0.3.0...v0.3.1) (2026-12-16)
 
 
