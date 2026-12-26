@@ -10,7 +10,7 @@
 
 # drover-login-action
 
-**drover-login-action** is a GitHub Action that gives a workflow short-lived access to a Rancher project, without a stored secret. It exchanges a GitHub OIDC token for a ServiceAccount token at [OpenBao](https://openbao.org) and writes a kubeconfig.
+**drover-login-action** is a GitHub Action that logs in to a Rancher project without a stored secret. It exchanges a GitHub OIDC token for a short-lived ServiceAccount token at [OpenBao](https://openbao.org) and writes a kubeconfig.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ jobs:
 
 ## Trust statement
 
-With a trust statement, a project owner declares which workflows get a token. In the Rancher UI, edit the project and open the tab **Labels & Annotations**. Add the annotation `drover.evil8.io/trust-policy` with your statements as its value:
+With a trust statement, a project owner declares which GitHub Actions workflows get a token. In the Rancher UI, edit the project and open the tab **Labels & Annotations**. Add the annotation `drover.evil8.io/trust-policy` with your statements as its value:
 
 ```json
 {
@@ -65,7 +65,7 @@ With a trust statement, a project owner declares which workflows get a token. In
 | Key | Value |
 |---|---|
 | `name` | The name must be unique in the project. Use only lowercase letters, digits, and dashes. Pass the name in the input `statement`. |
-| `claims` | The claims that the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) of the workflow must contain. Each value must be a string or a list of strings. Do not use wildcards. |
+| `claims` | The claims that the [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect) must contain. Each value must be a string or a list of strings. Do not use wildcards. |
 | `role` | The role must be `project-owner`, `project-member`, or `read-only`. Pass the role in the input `role`. |
 
 To get the repository ID, run `gh api repos/<owner>/<repo> --jq .id`.

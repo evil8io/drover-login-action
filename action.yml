@@ -1,7 +1,7 @@
 ---
 name: drover login
 description: >-
-  Give a workflow short-lived access to a Rancher project, without a stored secret.
+  Log in to a Rancher project without a stored secret.
 author: evil8io
 
 branding:
